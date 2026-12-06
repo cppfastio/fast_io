@@ -609,7 +609,7 @@ inline constexpr ::fast_io::details::str_swiss_map_imp_common<chtype, mappedtype
 	auto slots{typed_slot_allocator_type::allocate(cap)};
 	ctrlguard.controls = nullptr;
 
-	::fast_io::freestanding::non_overlapped_copy_n(othercontrols, ctrlsz, controls);
+	::fast_io::algorithms::non_overlapped_copy_n_iters(othercontrols, ctrlsz, controls);
 	::fast_io::details::str_swiss_map_clone_guard<allocator_type, char_type, mapped_type> guard{controls, slots, cap, {}, false};
 	for (::std::size_t i{}; i != cap; ++i)
 	{
@@ -1140,11 +1140,19 @@ public:
 	{
 		return const_reverse_iterator(cbegin());
 	}
-	constexpr reverse_iterator rbegin() const noexcept
+	constexpr reverse_iterator rbegin() noexcept
+	{
+		return reverse_iterator(this->end());
+	}
+	constexpr reverse_iterator rend() noexcept
+	{
+		return reverse_iterator(this->begin());
+	}
+	constexpr const_reverse_iterator rbegin() const noexcept
 	{
 		return this->crbegin();
 	}
-	constexpr reverse_iterator rend() const noexcept
+	constexpr const_reverse_iterator rend() const noexcept
 	{
 		return this->crend();
 	}
@@ -1154,8 +1162,8 @@ public:
 	}
 	constexpr void swap(basic_str_swiss_map &other) FAST_IO_HERBCEPTIONS_THROWS_IF(!::std::is_nothrow_swappable_v<hasher>)
 	{
-		::std::ranges::swap(this->imp, other.imp);
-		::std::ranges::swap(this->hash, other.hash);
+		::fast_io::algorithms::swap(this->imp, other.imp);
+		::fast_io::algorithms::swap(this->hash, other.hash);
 	}
 };
 
@@ -1172,7 +1180,7 @@ constexpr bool operator==(basic_str_swiss_map<chtype, mappedtype, Hash, Allocato
 	{
 		return false;
 	}
-	return ::std::is_permutation(lhs.cbegin(), lhs.cend(), rhs.cbegin(), rhs.cend());
+	return ::fast_io::algorithms::is_permutation_iters(lhs.cbegin(), lhs.cend(), rhs.cbegin(), rhs.cend());
 }
 
 } // namespace containers

@@ -561,6 +561,14 @@ print_freestanding_decay(outputstmtype optstm,
 						{
 							buffer_enough_space = (total_normal_reserved_size <= buffer_remained_spaces);
 							buffer_enough_space &= (currptr <= endptr);
+							if (buffer_enough_space) [[likely]]
+							{
+								buffer_remained_spaces -= total_normal_reserved_size;
+							}
+							else
+							{
+								buffer_remained_spaces = 0zu;
+							}
 						}
 					}
 					template for (constexpr auto i :
@@ -585,13 +593,13 @@ print_freestanding_decay(outputstmtype optstm,
 #if FAST_IO_HAS_BUILTIN(__builtin_add_overflow)
 								if (__builtin_add_overflow(total_to_allocate_size, argsz, __builtin_addressof(total_to_allocate_size)))
 								{
-									::fast_io::containers::details::contract_violation_report<report_overflow>(::std::errc::value_too_large);
+									::fast_io::containers::details::violation_report<report_overflow>(::std::errc::value_too_large);
 								}
 #else
 								if (static_cast<::std::size_t>(szmx - argsz) <
 									total_to_allocate_size)
 								{
-									::fast_io::containers::details::contract_violation_report<report_overflow>(::std::errc::value_too_large);
+									::fast_io::containers::details::violation_report<report_overflow>(::std::errc::value_too_large);
 								}
 								total_to_allocate_size += argsz;
 #endif
@@ -602,32 +610,32 @@ print_freestanding_decay(outputstmtype optstm,
 #if FAST_IO_HAS_BUILTIN(__builtin_add_overflow)
 								if (__builtin_add_overflow(total_to_allocate_size, argsz, __builtin_addressof(total_to_allocate_size)))
 								{
-									::fast_io::containers::details::contract_violation_report<report_overflow>(::std::errc::value_too_large);
+									::fast_io::containers::details::violation_report<report_overflow>(::std::errc::value_too_large);
 								}
 #else
 								if (static_cast<::std::size_t>(szmx - argsz) <
 									total_to_allocate_size)
 								{
-									::fast_io::containers::details::contract_violation_report<report_overflow>(::std::errc::value_too_large);
+									::fast_io::containers::details::violation_report<report_overflow>(::std::errc::value_too_large);
 								}
 								total_to_allocate_size += argsz;
 #endif
 								if constexpr (is_buffer_output_stream)
 								{
-									buffer_enough_space &= argsz < buffer_remained_spaces;
+									buffer_enough_space &= argsz <= buffer_remained_spaces;
 									buffer_remained_spaces -= argsz;
 								}
 							}
 							else if constexpr (is_buffer_output_stream && ::std::same_as<argtype, ::fast_io::basic_io_scatter_t<output_char_type>>)
 							{
 								::std::size_t const argsz{args...[i].len};
-								buffer_enough_space &= argsz < buffer_remained_spaces;
+								buffer_enough_space &= argsz <= buffer_remained_spaces;
 								buffer_remained_spaces -= argsz;
 							}
 							else if constexpr (is_buffer_output_stream && ::fast_io::scatter_printable<output_char_type, argtype>)
 							{
 								::std::size_t const argsz{print_reserve_size(::fast_io::io_reserve_type<output_char_type, argtype>, args...[i]).len};
-								buffer_enough_space &= argsz < buffer_remained_spaces;
+								buffer_enough_space &= argsz <= buffer_remained_spaces;
 								buffer_remained_spaces -= argsz;
 							}
 						}
