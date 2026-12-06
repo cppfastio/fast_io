@@ -561,6 +561,14 @@ print_freestanding_decay(outputstmtype optstm,
 						{
 							buffer_enough_space = (total_normal_reserved_size <= buffer_remained_spaces);
 							buffer_enough_space &= (currptr <= endptr);
+							if (buffer_enough_space) [[likely]]
+							{
+								buffer_remained_spaces -= total_normal_reserved_size;
+							}
+							else
+							{
+								buffer_remained_spaces = 0zu;
+							}
 						}
 					}
 					template for (constexpr auto i :
@@ -614,20 +622,20 @@ print_freestanding_decay(outputstmtype optstm,
 #endif
 								if constexpr (is_buffer_output_stream)
 								{
-									buffer_enough_space &= argsz < buffer_remained_spaces;
+									buffer_enough_space &= argsz <= buffer_remained_spaces;
 									buffer_remained_spaces -= argsz;
 								}
 							}
 							else if constexpr (is_buffer_output_stream && ::std::same_as<argtype, ::fast_io::basic_io_scatter_t<output_char_type>>)
 							{
 								::std::size_t const argsz{args...[i].len};
-								buffer_enough_space &= argsz < buffer_remained_spaces;
+								buffer_enough_space &= argsz <= buffer_remained_spaces;
 								buffer_remained_spaces -= argsz;
 							}
 							else if constexpr (is_buffer_output_stream && ::fast_io::scatter_printable<output_char_type, argtype>)
 							{
 								::std::size_t const argsz{print_reserve_size(::fast_io::io_reserve_type<output_char_type, argtype>, args...[i]).len};
-								buffer_enough_space &= argsz < buffer_remained_spaces;
+								buffer_enough_space &= argsz <= buffer_remained_spaces;
 								buffer_remained_spaces -= argsz;
 							}
 						}
